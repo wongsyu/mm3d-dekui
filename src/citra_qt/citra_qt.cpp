@@ -1058,9 +1058,8 @@ void GMainWindow::RestoreUIState() {
 #ifdef ENABLE_MM3D_GAME_FOLDER
     UISettings::values.single_window_mode=true;
     UISettings::values.show_status_bar=false;
-    // Player builds use the stable audio path; do not inherit Azahar's
-    // audio-stretching default from an existing shared configuration.
-    Settings::values.enable_audio_stretching=false;
+    // Player builds default to the stable audio path (audio stretching off, see
+    // settings.h). An explicit choice saved in qt-config.ini is respected.
 #endif
     ui->action_Single_Window_Mode->setChecked(UISettings::values.single_window_mode.GetValue());
     ToggleWindowMode();

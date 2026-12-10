@@ -264,7 +264,10 @@ void RendererVulkan::RenderToWindow(PresentWindow& window, const Layout::Framebu
         MM3D::CameraMidpoint::enabled.load() && !secondaryWindowEnabled &&
         layout.top_screen_enabled && layout.is_rotated &&
         layout.render_3d_mode==Settings::StereoRenderOption::Off &&
-        !layout.additional_screen_enabled && Settings::values.use_vsync.GetValue();
+        !layout.additional_screen_enabled && Settings::values.use_vsync.GetValue() &&
+        // The midpoint pacer presents at a fixed 60 Hz, which caps turbo at 100%.
+        // While running faster than normal speed, present native frames instead.
+        Settings::GetFrameLimit() > 0 && Settings::GetFrameLimit() <= 100;
     midpoint_async_skip = enabled;
     if(midpoint_present_generation!=MM3D::CameraMidpoint::generation.load()) {
         midpoint_clock.Reset();

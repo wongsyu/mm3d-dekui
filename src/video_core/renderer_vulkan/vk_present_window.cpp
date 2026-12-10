@@ -530,8 +530,14 @@ void PresentWindow::CopyToSwapchain(Frame* frame, bool repeat) {
     const bool size_changed =
         swapchain.GetWidth() != frame->width || swapchain.GetHeight() != frame->height;
     const bool vsync_changed = vsync_enabled != use_vsync;
-    if (vsync_changed || size_changed) [[unlikely]] {
+    // The swapchain picks FIFO or mailbox from the speed limit when it is created,
+    // so rebuild it when turbo or the speed limit crosses normal speed.
+    const double frame_limit = Settings::GetFrameLimit();
+    const bool faster_than_normal = frame_limit > 100 || frame_limit == 0;
+    const bool speed_mode_changed = faster_than_normal_speed != faster_than_normal;
+    if (vsync_changed || size_changed || speed_mode_changed) [[unlikely]] {
         vsync_enabled = use_vsync;
+        faster_than_normal_speed = faster_than_normal;
         recreate_swapchain();
     }
 #endif

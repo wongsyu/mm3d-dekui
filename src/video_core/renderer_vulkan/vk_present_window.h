@@ -116,6 +116,7 @@ private:
     MM3D::CameraMidpoint::PresentationPacer midpoint_pacer;
 #endif
     bool vsync_enabled{};
+    bool faster_than_normal_speed{};
     bool blit_supported;
     bool use_present_thread{true};
     bool defer_present_handoff{};
