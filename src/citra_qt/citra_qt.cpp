@@ -1196,6 +1196,18 @@ bool GApplicationEventFilter::eventFilter(QObject* object, QEvent* event) {
                     event->accept();return true;
                 }
             }
+            // Azahar's turbo hotkey is not registered in DekUI builds, so
+            // dispatch the saved "Toggle Turbo Mode" binding here.
+            for (const auto& shortcut : UISettings::values.shortcuts) {
+                if (shortcut.group != QStringLiteral("Main Window") ||
+                    shortcut.name != QStringLiteral("Toggle Turbo Mode")) continue;
+                const auto sequence=QKeySequence::fromString(shortcut.shortcut.keyseq,QKeySequence::NativeText);
+                if (sequence.count()==1 && sequence[0]==key->keyCombination()) {
+                    if(event->type()==QEvent::KeyPress && !key->isAutoRepeat())
+                        emit ToggleTurbo();
+                    event->accept();return true;
+                }
+            }
         }
     }
     // Reserve Escape for leaving the game window's fullscreen mode. Catch it
@@ -1228,6 +1240,8 @@ void GMainWindow::ConnectAppEvents() {
 
     connect(filter, &GApplicationEventFilter::FileOpen, this, &GMainWindow::OnFileOpen);
     connect(filter, &GApplicationEventFilter::ExitFullscreen, this, &GMainWindow::ExitFullscreen);
+    connect(filter, &GApplicationEventFilter::ToggleTurbo, this,
+            [this] { SetTurboEnabled(!IsTurboEnabled()); });
 }
 
 void GMainWindow::ConnectWidgetEvents() {

@@ -484,6 +484,7 @@ class GApplicationEventFilter : public QObject {
 signals:
     void FileOpen(const QFileOpenEvent* event);
     void ExitFullscreen();
+    void ToggleTurbo();
 
 protected:
     bool eventFilter(QObject* object, QEvent* event) override;
